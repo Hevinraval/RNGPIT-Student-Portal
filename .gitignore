@@ -1,0 +1,12 @@
+
+---
+
+# `.gitignore`
+
+Create:
+
+```gitignore id="m9x4pk"
+node_modules
+.env
+dist
+build
