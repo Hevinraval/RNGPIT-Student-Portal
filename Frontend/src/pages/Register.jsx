@@ -1,61 +1,299 @@
 import React, { useState } from 'react';
-import axios from 'axios';
+import API from '../utils/axios';
 import { useNavigate, Link } from 'react-router-dom';
 
 function Register() {
-    const [formInput, setFormInput] = useState({ name: '', email: '', password: '', rollNumber: '', department: '' });
-    const [avatarFile, setAvatarFile] = useState(null);
-    const [faultMsg, setFaultMsg] = useState('');
+
     const navigate = useNavigate();
 
+    const [formInput, setFormInput] = useState({
+
+        name: '',
+        email: '',
+        password: '',
+        rollNumber: '',
+        department: ''
+
+    });
+
+    const [avatarFile, setAvatarFile] = useState(null);
+
+    const [faultMsg, setFaultMsg] = useState('');
+
+    const [loading, setLoading] = useState(false);
+
+
+    // ================= REGISTER =================
+
     const handleFormSubmission = async (e) => {
+
         e.preventDefault();
+
         setFaultMsg('');
-        const binaryContainer = new FormData();
-        Object.keys(formInput).forEach(key => binaryContainer.append(key, formInput[key]));
-        if (avatarFile) binaryContainer.append('image', avatarFile);
+
+        setLoading(true);
 
         try {
-            const response = await axios.post(`${import.meta.env.VITE_API_URL}/students/register`, binaryContainer);
-            if (response.data.success) {
-                localStorage.setItem('token', response.data.token);
-                localStorage.setItem('user', JSON.stringify(response.data.student));
-                navigate('/dashboard');
+
+            // FORM DATA
+            const formData = new FormData();
+
+            formData.append('name', formInput.name);
+
+            formData.append('email', formInput.email);
+
+            formData.append('password', formInput.password);
+
+            formData.append('rollNumber', formInput.rollNumber);
+
+            formData.append('department', formInput.department);
+
+            // IMAGE
+            if (avatarFile) {
+
+                formData.append('image', avatarFile);
             }
-        } catch (err) {
-            setFaultMsg(err.response?.data?.message || 'Profile document registration failed.');
+
+            // API CALL
+            const response = await API.post(
+
+                `/students/register`,
+
+                formData,
+
+                {
+                    headers: {
+
+                        'Content-Type': 'multipart/form-data'
+                    }
+                }
+            );
+
+            console.log(response.data);
+
+            // SUCCESS
+            if (response.status === 201) {
+
+                localStorage.setItem(
+
+                    'token',
+
+                    response.data.token
+                );
+
+                localStorage.setItem(
+
+                    'user',
+
+                    JSON.stringify(response.data.student)
+                );
+
+                if (response.data.student?.role === 'admin') {
+                navigate('/admin/dashboard', { replace: true });
+            } else {
+                navigate('/dashboard', { replace: true });
+            }
+            }
+
+        } catch (error) {
+
+            console.log(error);
+
+            setFaultMsg(
+
+                error.response?.data?.message ||
+
+                'Registration Failed'
+            );
+
+        } finally {
+
+            setLoading(false);
         }
     };
 
+
     return (
-        <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-4 py-10 bg-slate-50 dark:bg-slate-950">
-            <div className="w-full max-w-md p-6 md:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-slate-800 shadow-2xl">
-                <h2 className="text-xl font-black tracking-tight text-slate-900 dark:text-white mb-1">Create Data Node</h2>
-                <p className="text-xs font-bold text-slate-400 mb-5 uppercase tracking-wider">Registrar Entry Indexing</p>
 
-                {faultMsg && <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-500 font-bold text-xs mb-4">{faultMsg}</div>}
+        <div className="min-h-screen bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 flex items-center justify-center p-4">
 
-                <form onSubmit={handleFormSubmission} className="flex flex-col gap-3.5">
-                    <input type="text" placeholder="Full Designation Name" className="w-full p-3 bg-slate-50 dark:bg-slate-950 rounded-xl border dark:border-slate-800 font-semibold text-sm outline-none focus:ring-2 focus:ring-blue-500" onChange={e => setFormInput({...formInput, name: e.target.value})} required />
-                    <input type="email" placeholder="Official Email Identity" className="w-full p-3 bg-slate-50 dark:bg-slate-950 rounded-xl border dark:border-slate-800 font-semibold text-sm outline-none focus:ring-2 focus:ring-blue-500" onChange={e => setFormInput({...formInput, email: e.target.value})} required />
-                    <input type="password" placeholder="Access Password Key" className="w-full p-3 bg-slate-50 dark:bg-slate-950 rounded-xl border dark:border-slate-800 font-semibold text-sm outline-none focus:ring-2 focus:ring-blue-500" onChange={e => setFormInput({...formInput, password: e.target.value})} required />
-                    <input type="text" placeholder="Unique Index Roll ID" className="w-full p-3 bg-slate-50 dark:bg-slate-950 rounded-xl border dark:border-slate-800 font-semibold text-sm outline-none focus:ring-2 focus:ring-blue-500" onChange={e => setFormInput({...formInput, rollNumber: e.target.value})} required />
-                    <input type="text" placeholder="Engineering Branch (e.g., IT, Computer, Civil)" className="w-full p-3 bg-slate-50 dark:bg-slate-950 rounded-xl border dark:border-slate-800 font-semibold text-sm outline-none focus:ring-2 focus:ring-blue-500" onChange={e => setFormInput({...formInput, department: e.target.value})} required />
-                    
-                    <div className="flex flex-col gap-1 mt-1">
-                        <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Profile Avatar Image</label>
-                        <input type="file" onChange={e => setAvatarFile(e.target.files[0])} className="text-xs font-semibold text-slate-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-[11px] file:font-black file:bg-blue-500/10 file:text-blue-600 hover:file:bg-blue-500/20 cursor-pointer" accept="image/*" />
+            <div className="w-full max-w-md backdrop-blur-xl bg-white/10 border border-white/10 rounded-3xl shadow-2xl p-8">
+
+                {/* TITLE */}
+
+                <div className="text-center mb-8">
+
+                    <h1 className="text-4xl font-black text-white tracking-tight">
+                        Register
+                    </h1>
+
+                    <p className="text-slate-400 text-sm mt-2">
+                        Create your RNGPIT ERP account
+                    </p>
+
+                </div>
+
+
+                {/* ERROR */}
+
+                {faultMsg && (
+
+                    <div className="bg-red-500/20 border border-red-500/40 text-red-300 px-4 py-3 rounded-2xl mb-5 text-sm font-semibold">
+
+                        {faultMsg}
+
+                    </div>
+                )}
+
+
+                {/* FORM */}
+
+                <form
+                    onSubmit={handleFormSubmission}
+                    className="space-y-5"
+                >
+
+                    {/* NAME */}
+
+                    <input
+                        type="text"
+                        placeholder="Full Name"
+                        required
+                        value={formInput.name}
+                        onChange={(e) =>
+                            setFormInput({
+                                ...formInput,
+                                name: e.target.value
+                            })
+                        }
+                        className="w-full bg-white/10 border border-white/10 rounded-2xl px-5 py-4 text-white placeholder-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/40 transition-all"
+                    />
+
+
+                    {/* EMAIL */}
+
+                    <input
+                        type="email"
+                        placeholder="Email Address"
+                        required
+                        value={formInput.email}
+                        onChange={(e) =>
+                            setFormInput({
+                                ...formInput,
+                                email: e.target.value
+                            })
+                        }
+                        className="w-full bg-white/10 border border-white/10 rounded-2xl px-5 py-4 text-white placeholder-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/40 transition-all"
+                    />
+
+
+                    {/* PASSWORD */}
+
+                    <input
+                        type="password"
+                        placeholder="Password"
+                        required
+                        value={formInput.password}
+                        onChange={(e) =>
+                            setFormInput({
+                                ...formInput,
+                                password: e.target.value
+                            })
+                        }
+                        className="w-full bg-white/10 border border-white/10 rounded-2xl px-5 py-4 text-white placeholder-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/40 transition-all"
+                    />
+
+
+                    {/* ROLL NUMBER */}
+
+                    <input
+                        type="text"
+                        placeholder="Roll Number"
+                        required
+                        value={formInput.rollNumber}
+                        onChange={(e) =>
+                            setFormInput({
+                                ...formInput,
+                                rollNumber: e.target.value
+                            })
+                        }
+                        className="w-full bg-white/10 border border-white/10 rounded-2xl px-5 py-4 text-white placeholder-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/40 transition-all"
+                    />
+
+
+                    {/* DEPARTMENT */}
+
+                    <input
+                        type="text"
+                        placeholder="Department"
+                        required
+                        value={formInput.department}
+                        onChange={(e) =>
+                            setFormInput({
+                                ...formInput,
+                                department: e.target.value
+                            })
+                        }
+                        className="w-full bg-white/10 border border-white/10 rounded-2xl px-5 py-4 text-white placeholder-slate-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/40 transition-all"
+                    />
+
+
+                    {/* IMAGE */}
+
+                    <div>
+
+                        <label className="block text-slate-300 text-sm font-semibold mb-2">
+
+                            Profile Image
+
+                        </label>
+
+                        <input
+                            type="file"
+                            accept="image/*"
+                            onChange={(e) =>
+                                setAvatarFile(e.target.files[0])
+                            }
+                            className="w-full text-slate-300"
+                        />
+
                     </div>
 
-                    <button type="submit" className="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl shadow-lg mt-2 transition-transform active:scale-95">
-                        Build Data Document
+
+                    {/* BUTTON */}
+
+                    <button
+                        type="submit"
+                        disabled={loading}
+                        className="w-full bg-blue-600 hover:bg-blue-700 transition-all duration-300 text-white font-bold py-4 rounded-2xl shadow-lg shadow-blue-500/30 active:scale-95"
+                    >
+
+                        {loading ? 'Registering...' : 'Register'}
+
                     </button>
+
                 </form>
-                <div className="text-center text-xs text-slate-400 font-bold mt-5 uppercase tracking-wider">
-                    Already registered? <Link to="/login" className="text-blue-500 hover:underline">Access Terminal</Link>
+
+
+                {/* LOGIN */}
+
+                <div className="text-center mt-6 text-slate-400 text-sm">
+
+                    Already have an account?
+
+                    <Link
+                        to="/login"
+                        className="text-blue-400 hover:text-blue-300 ml-2 font-semibold"
+                    >
+                        Login
+                    </Link>
+
                 </div>
+
             </div>
+
         </div>
     );
 }
+
 export default Register;

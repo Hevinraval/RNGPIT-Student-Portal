@@ -1,68 +1,78 @@
 import React, { useEffect, useState } from 'react';
-import axios from 'axios';
+import { Link } from 'react-router-dom';
+import { User, GraduationCap, ShieldCheck, FileText, CalendarDays, Bell, UserCircle } from 'lucide-react';
+import API from '../utils/axios';
 
 function Dashboard() {
-    const [stats, setStats] = useState({ totalStudents: 0, departmentCount: 0 });
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        const cachedUser = localStorage.getItem('user');
-        if (cachedUser) setUser(JSON.parse(cachedUser));
-
-        const fetchAnalyticsMetrics = async () => {
+        const load = async () => {
             try {
-                const token = localStorage.getItem('token');
-                const response = await axios.get(`${import.meta.env.VITE_API_URL}/students/analytics-data`, {
-                    headers: { Authorization: `Bearer ${token}` }
-                });
-                if (response.data.success) {
-                    setStats({
-                        totalStudents: response.data.totalStudents,
-                        departmentCount: response.data.departmentCount
-                    });
-                }
-            } catch (err) {
-                console.error("Dashboard cloud fetch fault:", err);
+                const response = await API.get('/students/dashboard');
+                setUser(response.data.user);
+                localStorage.setItem('user', JSON.stringify(response.data.user));
+            } catch (error) {
+                console.error('Dashboard error:', error);
             } finally {
                 setLoading(false);
             }
         };
-        fetchAnalyticsMetrics();
+        load();
     }, []);
 
+    if (loading) {
+        return <div className="min-h-[70vh] flex items-center justify-center text-white">Loading Dashboard...</div>;
+    }
+
     return (
-        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 p-4 md:p-8">
-            <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-200 dark:border-slate-800 pb-4 mb-8">
-                <div>
-                    <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">ERP Control Console</h1>
-                    <p className="text-xs font-semibold text-slate-400 mt-0.5">RNGPIT Campus Infrastructure Operations</p>
+        <div className="max-w-7xl mx-auto p-6 md:p-10">
+            <div className="mb-8">
+                <p className="text-blue-400 font-bold uppercase tracking-widest text-sm">Student Portal</p>
+                <h1 className="text-4xl md:text-5xl font-black mt-2">Welcome, {user?.name || 'Student'} 👋</h1>
+                <p className="text-slate-400 mt-3">Your academic and campus information in one place.</p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6">
+                    <User size={28} className="text-blue-400 mb-4" />
+                    <p className="text-slate-400 text-sm">Roll Number</p>
+                    <p className="text-2xl font-black mt-2">{user?.rollNumber || '-'}</p>
                 </div>
-                <div className="text-[10px] font-black uppercase tracking-wider text-emerald-500 mt-2 sm:mt-0 flex items-center gap-1.5 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-full self-start">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" /> Core Server Connected
+                <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6">
+                    <GraduationCap size={28} className="text-emerald-400 mb-4" />
+                    <p className="text-slate-400 text-sm">Department</p>
+                    <p className="text-2xl font-black mt-2">{user?.department || '-'}</p>
+                </div>
+                <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6">
+                    <ShieldCheck size={28} className="text-orange-400 mb-4" />
+                    <p className="text-slate-400 text-sm">Account Status</p>
+                    <p className="text-2xl font-black text-emerald-400 mt-2">Protected</p>
                 </div>
             </div>
 
-            <div className="relative overflow-hidden bg-gradient-to-br from-blue-700 via-blue-600 to-indigo-700 text-white p-6 md:p-8 rounded-2xl shadow-xl mb-8">
-                <h2 className="text-xl md:text-3xl font-black mb-2">Welcome Back, {user?.name || 'Academic Controller'} 👋</h2>
-                <p className="text-xs md:text-sm text-blue-100 max-w-xl font-medium leading-relaxed">
-                    System logs active for R.N.G. Patel Institute of Technology data structures. Modify branch listings, audit master documents, and parse graphical charts.
-                </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="bg-white/60 dark:bg-slate-900/40 backdrop-blur-md border border-slate-200/60 dark:border-slate-800/60 p-6 rounded-2xl shadow-sm">
-                    <p className="text-xs font-black text-slate-400 uppercase tracking-widest">Enrolled Students</p>
-                    <p className="text-3xl font-black text-blue-600 dark:text-blue-400 mt-2">{loading ? '...' : stats.totalStudents}</p>
-                </div>
-                <div className="bg-white/60 dark:bg-slate-900/40 backdrop-blur-md border border-slate-200/60 dark:border-slate-800/60 p-6 rounded-2xl shadow-sm">
-                    <p className="text-xs font-black text-slate-400 uppercase tracking-widest">Active Engineering Branches</p>
-                    <p className="text-3xl font-black text-emerald-600 dark:text-emerald-400 mt-2">{loading ? '...' : stats.departmentCount}</p>
-                </div>
-                <div className="bg-white/60 dark:bg-slate-900/40 backdrop-blur-md border border-slate-200/60 dark:border-slate-800/60 p-6 rounded-2xl shadow-sm">
-                    <p className="text-xs font-black text-slate-400 uppercase tracking-widest">System Clearance Level</p>
-                    <p className="text-3xl font-black text-amber-500 mt-2">Root Admin</p>
-                </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <Link to="/results" className="bg-blue-600 hover:bg-blue-700 rounded-3xl p-6 transition">
+                    <FileText size={28} />
+                    <h2 className="font-black text-xl mt-5">Results</h2>
+                    <p className="text-blue-100 text-sm mt-2">View semester results and download PDFs.</p>
+                </Link>
+                <Link to="/attendance" className="bg-emerald-600 hover:bg-emerald-700 rounded-3xl p-6 transition">
+                    <CalendarDays size={28} />
+                    <h2 className="font-black text-xl mt-5">Attendance</h2>
+                    <p className="text-emerald-100 text-sm mt-2">Check your attendance records.</p>
+                </Link>
+                <Link to="/notices" className="bg-purple-600 hover:bg-purple-700 rounded-3xl p-6 transition">
+                    <Bell size={28} />
+                    <h2 className="font-black text-xl mt-5">Notices</h2>
+                    <p className="text-purple-100 text-sm mt-2">Read campus announcements.</p>
+                </Link>
+                <Link to="/profile" className="bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-3xl p-6 transition">
+                    <UserCircle size={28} />
+                    <h2 className="font-black text-xl mt-5">Profile</h2>
+                    <p className="text-slate-400 text-sm mt-2">View your account information.</p>
+                </Link>
             </div>
         </div>
     );

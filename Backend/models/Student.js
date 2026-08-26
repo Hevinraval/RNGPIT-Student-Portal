@@ -1,42 +1,26 @@
 const mongoose = require('mongoose');
 
 const studentSchema = new mongoose.Schema(
+
     {
+
         name: {
             type: String,
-            required: [true, 'Please provide a name'],
+            required: true,
             trim: true
         },
 
         email: {
             type: String,
-            required: [true, 'Please provide an email address'],
+            required: true,
             unique: true,
-            trim: true,
             lowercase: true,
-            match: [
-                /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/,
-                'Please provide a valid email address'
-            ]
+            trim: true
         },
 
         password: {
             type: String,
-            required: [true, 'Please provide a password'],
-            minlength: [6, 'Password must be at least 6 characters long']
-        },
-
-        rollNumber: {
-            type: String,
-            required: [true, 'Please provide a roll number'],
-            unique: true,
-            trim: true
-        },
-
-        department: {
-            type: String,
-            required: [true, 'Please specify a department'],
-            trim: true
+            required: true
         },
 
         image: {
@@ -44,29 +28,29 @@ const studentSchema = new mongoose.Schema(
             default: ''
         },
 
+        rollNumber: {
+            type: String,
+            required: true
+        },
+
+        department: {
+            type: String,
+            required: true
+        },
+
         role: {
             type: String,
             enum: ['student', 'admin'],
             default: 'student'
         }
+
     },
 
     {
         timestamps: true
     }
+
 );
 
-// REMOVE PASSWORD FROM RESPONSE
-studentSchema.methods.toJSON = function () {
-
-    const student = this.toObject();
-
-    delete student.password;
-
-    return student;
-};
-
-module.exports = mongoose.model(
-    'Student',
-    studentSchema
-);
+module.exports =
+    mongoose.model('Student', studentSchema);

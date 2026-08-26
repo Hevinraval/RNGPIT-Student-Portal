@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import React, { useEffect, useState } from 'react';
+
+import API from '../utils/axios';
 
 function Profile() {
 
@@ -13,20 +14,28 @@ function Profile() {
 
             try {
 
-                const token = localStorage.getItem('token');
+                const token =
+                    localStorage.getItem('token');
 
-                const response = await axios.get(
+                const response =
+                    await API.get(
 
-                    `${import.meta.env.VITE_API_URL}/students/dashboard`,
+                        `/students/dashboard`,
 
-                    {
-                        headers: {
-                            Authorization: `Bearer ${token}`
+                        {
+                            headers: {
+                                Authorization: `Bearer ${token}`
+                            }
                         }
-                    }
-                );
+                    );
 
-                setUser(response.data.user);
+                if (response.data.success) {
+
+                    setUser(
+                      response.data.user ||
+                      JSON.parse(localStorage.getItem('user'))
+                    );
+                }
 
             } catch (error) {
 
@@ -42,15 +51,46 @@ function Profile() {
 
     }, []);
 
+    // ================= LOADING =================
+
     if (loading) {
 
         return (
 
-            <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950">
+            <div className="
+                min-h-screen
+                flex
+                items-center
+                justify-center
+                bg-gradient-to-br
+                from-slate-950
+                via-slate-900
+                to-blue-950
+            ">
 
-                <h1 className="text-2xl font-bold text-slate-800 dark:text-white">
-                    Loading Profile...
-                </h1>
+                <div className="text-center">
+
+                    <div className="
+                        w-16
+                        h-16
+                        border-4
+                        border-blue-500
+                        border-t-transparent
+                        rounded-full
+                        animate-spin
+                        mx-auto
+                        mb-6
+                    "></div>
+
+                    <h1 className="
+                        text-2xl
+                        font-black
+                        text-white
+                    ">
+                        Loading Profile...
+                    </h1>
+
+                </div>
 
             </div>
         );
@@ -58,68 +98,196 @@ function Profile() {
 
     return (
 
-        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 p-4 md:p-8 flex items-center justify-center">
+        <div className="
+            min-h-screen
+            bg-gradient-to-br
+            from-slate-950
+            via-slate-900
+            to-blue-950
+            p-6
+            flex
+            items-center
+            justify-center
+        ">
 
-            <div className="max-w-md w-full p-6 md:p-8 rounded-3xl bg-white/50 dark:bg-slate-900/40 backdrop-blur-md border border-slate-200/60 dark:border-slate-800/60 shadow-2xl relative overflow-hidden">
+            <div className="
+                relative
+                w-full
+                max-w-md
+                rounded-3xl
+                overflow-hidden
+                backdrop-blur-xl
+                bg-white/10
+                border
+                border-white/20
+                shadow-2xl
+            ">
 
-                <div className="w-full h-24 bg-gradient-to-r from-blue-700 to-indigo-600 absolute top-0 left-0 z-0 opacity-90" />
+                {/* TOP GRADIENT */}
+                <div className="
+                    h-36
+                    bg-gradient-to-r
+                    from-blue-600
+                    via-indigo-600
+                    to-purple-600
+                "></div>
 
-                <div className="relative z-10 flex flex-col items-center pt-8">
+                {/* PROFILE CONTENT */}
+                <div className="
+                    relative
+                    px-8
+                    pb-8
+                    flex
+                    flex-col
+                    items-center
+                ">
 
+                    {/* PROFILE IMAGE */}
                     <img
                         src={
                             user?.image ||
+
                             `https://api.dicebear.com/7.x/initials/svg?seed=${user?.name}`
                         }
+
                         alt="Profile"
-                        className="w-24 h-24 rounded-full object-cover border-4 border-white dark:border-slate-900 bg-slate-100 shadow-lg mb-4"
+
+                        className="
+                            w-32
+                            h-32
+                            rounded-full
+                            object-cover
+                            border-4
+                            border-white
+                            shadow-2xl
+                            -mt-16
+                            bg-white
+                        "
                     />
 
-                    <h2 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+                    {/* NAME */}
+                    <h1 className="
+                        text-3xl
+                        font-black
+                        text-white
+                        mt-5
+                        text-center
+                    ">
                         {user?.name}
-                    </h2>
+                    </h1>
 
-                    <span className="px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 font-extrabold text-[10px] uppercase tracking-wider mt-2">
+                    {/* DEPARTMENT */}
+                    <span className="
+                        mt-3
+                        px-5
+                        py-2
+                        rounded-full
+                        bg-blue-500/20
+                        text-blue-300
+                        border
+                        border-blue-400/30
+                        text-sm
+                        font-bold
+                        uppercase
+                        tracking-wider
+                    ">
                         {user?.department}
                     </span>
 
-                    <div className="w-full h-[1px] bg-slate-200 dark:bg-slate-800 my-6" />
+                    {/* INFO SECTION */}
+                    <div className="
+                        w-full
+                        mt-8
+                        space-y-5
+                    ">
 
-                    <div className="w-full flex flex-col gap-4 text-sm font-semibold">
+                        {/* EMAIL */}
+                        <div className="
+                            p-4
+                            rounded-2xl
+                            bg-white/5
+                            border
+                            border-white/10
+                        ">
 
-                        <div className="flex flex-col gap-1">
-
-                            <span className="text-[10px] uppercase tracking-wider text-slate-400 font-bold">
+                            <p className="
+                                text-xs
+                                uppercase
+                                tracking-widest
+                                text-gray-400
+                                mb-2
+                                font-bold
+                            ">
                                 Email
-                            </span>
+                            </p>
 
-                            <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border dark:border-slate-800 text-slate-800 dark:text-slate-200">
+                            <h2 className="
+                                text-white
+                                font-semibold
+                                break-all
+                            ">
                                 {user?.email}
-                            </div>
+                            </h2>
 
                         </div>
 
-                        <div className="flex flex-col gap-1">
+                        {/* ROLL NUMBER */}
+                        <div className="
+                            p-4
+                            rounded-2xl
+                            bg-white/5
+                            border
+                            border-white/10
+                        ">
 
-                            <span className="text-[10px] uppercase tracking-wider text-slate-400 font-bold">
+                            <p className="
+                                text-xs
+                                uppercase
+                                tracking-widest
+                                text-gray-400
+                                mb-2
+                                font-bold
+                            ">
                                 Roll Number
-                            </span>
+                            </p>
 
-                            <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border dark:border-slate-800 text-slate-800 dark:text-slate-200">
+                            <h2 className="
+                                text-white
+                                font-semibold
+                            ">
                                 {user?.rollNumber}
-                            </div>
+                            </h2>
 
                         </div>
 
-                        <div className="flex flex-col gap-1">
+                        {/* ROLE */}
+                        <div className="
+                            p-4
+                            rounded-2xl
+                            bg-white/5
+                            border
+                            border-white/10
+                        ">
 
-                            <span className="text-[10px] uppercase tracking-wider text-slate-400 font-bold">
+                            <p className="
+                                text-xs
+                                uppercase
+                                tracking-widest
+                                text-gray-400
+                                mb-2
+                                font-bold
+                            ">
                                 Role
-                            </span>
+                            </p>
 
-                            <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border dark:border-slate-800 text-slate-800 dark:text-slate-200 uppercase">
+                            <h2 className="
+                                text-green-400
+                                font-black
+                                uppercase
+                                tracking-wider
+                            ">
                                 {user?.role}
-                            </div>
+                            </h2>
 
                         </div>
 
