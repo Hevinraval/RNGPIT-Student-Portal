@@ -1,165 +1,58 @@
 import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 
+const studentLinks = [
+  { to: '/dashboard', label: 'Dashboard' },
+  { to: '/attendance', label: 'Attendance' },
+  { to: '/results', label: 'Results' },
+  { to: '/assignments', label: 'Assignments' },
+  { to: '/timetable', label: 'Timetable' },
+  { to: '/notices', label: 'Notices' },
+  { to: '/faculty', label: 'Faculty' },
+  { to: '/profile', label: 'Profile' },
+];
+
 function Sidebar() {
+  const navigate = useNavigate();
 
-    const navigate = useNavigate();
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    localStorage.removeItem('role');
+    navigate('/login');
+  };
 
-    const logoutHandler = () => {
-
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
-
-        navigate('/login', {
-            replace: true
-        });
-    };
-
-    const menuClass = ({ isActive }) => {
-
-        return `
-            flex
-            items-center
-            gap-3
-            px-4
-            py-3
-            rounded-2xl
-            font-bold
-            text-sm
-            transition-all
-            duration-300
-
-            ${
-                isActive
-                    ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/20'
-                    : 'text-slate-400 hover:bg-slate-800 hover:text-white'
-            }
-        `;
-    };
-
-    return (
-
-        <aside className="
-            w-72
-            min-h-screen
-            bg-slate-900
-            border-r
-            border-slate-800
-            flex
-            flex-col
-            p-5
-        ">
-
-            {/* STUDENT LOGO */}
-
-            <div className="mb-10">
-
-                <h1 className="
-                    text-3xl
-                    font-black
-                    text-white
-                ">
-                    RNGPIT ERP
-                </h1>
-
-                <p className="
-                    text-slate-500
-                    text-sm
-                    mt-1
-                ">
-                    Student Portal
-                </p>
-
-            </div>
-
-            {/* STUDENT MENU */}
-
-            <nav className="
-                flex
-                flex-col
-                gap-3
-                flex-1
-            ">
-
-                <NavLink
-                    to="/dashboard"
-                    className={menuClass}
-                >
-                    📊 Dashboard
-                </NavLink>
-
-                <NavLink
-                    to="/faculty"
-                    className={menuClass}
-                >
-                    👩‍🏫 Faculty
-                </NavLink>
-
-                <NavLink
-                    to="/notices"
-                    className={menuClass}
-                >
-                    📢 Notices
-                </NavLink>
-
-                <NavLink
-                    to="/students"
-                    className={menuClass}
-                >
-                    👨‍🎓 Students
-                </NavLink>
-
-                <NavLink
-                    to="/attendance"
-                    className={menuClass}
-                >
-                    🗓️ Attendance
-                </NavLink>
-
-                <NavLink
-                    to="/results"
-                    className={menuClass}
-                >
-                    📑 Results
-                </NavLink>
-
-                <NavLink
-                    to="/analytics"
-                    className={menuClass}
-                >
-                    📈 Analytics
-                </NavLink>
-
-                <NavLink
-                    to="/profile"
-                    className={menuClass}
-                >
-                    👤 Profile
-                </NavLink>
-
-            </nav>
-
-            {/* LOGOUT */}
-
-            <button
-                onClick={logoutHandler}
-                className="
-                    mt-8
-                    w-full
-                    py-3
-                    rounded-2xl
-                    bg-red-500
-                    hover:bg-red-600
-                    text-white
-                    font-bold
-                    transition
-                "
+  return (
+    <aside className="w-64 min-h-screen bg-slate-950 border-r border-slate-800 p-6 flex flex-col justify-between text-white">
+      <div>
+        <h2 className="text-xl font-black tracking-tight mb-8 text-blue-400">RNGPIT Student</h2>
+        <nav className="space-y-2">
+          {studentLinks.map((link) => (
+            <NavLink
+              key={link.to}
+              to={link.to}
+              className={({ isActive }) =>
+                `block px-4 py-2.5 rounded-xl text-sm font-semibold transition ${
+                  isActive
+                    ? 'bg-blue-600 text-white'
+                    : 'text-slate-400 hover:bg-slate-900 hover:text-white'
+                }`
+              }
             >
-                Logout
-            </button>
+              {link.label}
+            </NavLink>
+          ))}
+        </nav>
+      </div>
 
-        </aside>
-    );
+      <button
+        onClick={handleLogout}
+        className="w-full py-2.5 rounded-xl bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white font-bold text-sm transition"
+      >
+        Logout
+      </button>
+    </aside>
+  );
 }
 
 export default Sidebar;

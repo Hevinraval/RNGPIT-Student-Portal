@@ -1,37 +1,37 @@
 import React from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 
 function StudentRoute({ children }) {
+  const location = useLocation();
+  const token = localStorage.getItem('token');
+  const userData = localStorage.getItem('user');
 
-    const token = localStorage.getItem('token');
-    const userData = localStorage.getItem('user');
+  if (!token || !userData) {
+    return <Navigate to="/login" replace state={{ from: location }} />;
+  }
 
-    if (!token || !userData) {
-        return <Navigate to="/login" replace />;
-    }
+  let user = null;
+  try {
+    user = JSON.parse(userData);
+  } catch (error) {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    return <Navigate to="/login" replace />;
+  }
 
-    let user;
+  const role = user?.role?.toLowerCase();
 
-    try {
-        user = JSON.parse(userData);
-    } catch (error) {
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
+  // Redirect admin users to their panel
+  if (role === 'admin') {
+    return <Navigate to="/admin/dashboard" replace />;
+  }
 
-        return <Navigate to="/login" replace />;
-    }
+  // Require student role (or standard student user)
+  if (role !== 'student' && role !== 'user') {
+    return <Navigate to="/login" replace />;
+  }
 
-    // Admin cannot enter student section
-    if (user.role === 'admin') {
-        return <Navigate to="/admin/dashboard" replace />;
-    }
-
-    // Only students
-    if (user.role !== 'student') {
-        return <Navigate to="/login" replace />;
-    }
-
-    return children;
+  return children;
 }
 
 export default StudentRoute;

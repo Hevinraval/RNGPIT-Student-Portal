@@ -1,117 +1,34 @@
 import React from 'react';
+import { Navigate, Outlet } from 'react-router-dom';
 
-import {
-    Navigate,
-    useLocation
-} from 'react-router-dom';
-
-
-function ProtectedRoute({
-
-    children,
-
-    adminOnly = false,
-
-    studentOnly = false
-
-}) {
-
-    const location = useLocation();
-
-
-    const token =
-        localStorage.getItem('token');
-
-
-    const storedUser =
-        localStorage.getItem('user');
-
+function ProtectedRoute({ adminOnly = false, allowedRoles = [], children }) {
+    const token = localStorage.getItem('token');
 
     let user = null;
-
-
     try {
-
-        user =
-            storedUser
-                ? JSON.parse(storedUser)
-                : null;
-
+        const storedUser = localStorage.getItem('user');
+        if (storedUser && storedUser !== 'undefined' && storedUser !== 'null') {
+            user = JSON.parse(storedUser);
+        }
+    } catch (err) {
+        localStorage.removeItem('user');
     }
 
-    catch {
+    const role = (localStorage.getItem('role') || user?.role || '').toLowerCase();
 
-        user = null;
+    const effectiveRoles = adminOnly
+        ? ['admin', 'faculty']
+        : allowedRoles.map((r) => r.toLowerCase());
 
+    if (!token || token === 'undefined') {
+        return <Navigate to={adminOnly ? '/admin/login' : '/login'} replace />;
     }
 
-
-    // ==========================================
-    // NOT LOGGED IN
-    // ==========================================
-
-    if (!token || !user) {
-
-        return (
-
-            <Navigate
-                to="/login"
-                replace
-                state={{
-                    from: location
-                }}
-            />
-
-        );
-
+    if (effectiveRoles.length > 0 && !effectiveRoles.includes(role)) {
+        return <Navigate to={role === 'admin' ? '/admin/dashboard' : '/dashboard'} replace />;
     }
 
-
-    // ==========================================
-    // ADMIN ONLY
-    // ==========================================
-
-    if (
-        adminOnly &&
-        user.role !== 'admin'
-    ) {
-
-        return (
-
-            <Navigate
-                to="/login"
-                replace
-            />
-
-        );
-
-    }
-
-
-    // ==========================================
-    // STUDENT ONLY
-    // ==========================================
-
-    if (
-        studentOnly &&
-        user.role === 'admin'
-    ) {
-
-        return (
-
-            <Navigate
-                to="/admin/dashboard"
-                replace
-            />
-
-        );
-
-    }
-
-
-    return children;
-
+    return children ? children : <Outlet />;
 }
-
 
 export default ProtectedRoute;

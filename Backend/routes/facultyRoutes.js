@@ -1,118 +1,29 @@
 const express = require('express');
-
-const Faculty = require('../models/Faculty');
-
 const router = express.Router();
 
+const {
+    getAllFaculties,
+    getFacultyById,
+    addFaculty,
+    updateFaculty,
+    deleteFaculty
+} = require('../controllers/facultyController');
 
-// ADD FACULTY
+const { protect, authorize } = require('../middleware/authMiddleware');
 
-router.post('/add', async (req, res) => {
+router.use(protect);
 
-    try {
+// Static routes MUST come before /:id
+router.get('/all', getAllFaculties);
+router.get('/', getAllFaculties);
+router.post('/add', authorize('admin', 'Admin'), addFaculty);
+router.post('/', authorize('admin', 'Admin'), addFaculty);
+router.put('/update/:id', authorize('admin', 'Admin'), updateFaculty);
+router.delete('/delete/:id', authorize('admin', 'Admin'), deleteFaculty);
 
-        const faculty =
-            await Faculty.create(req.body);
-
-        res.status(201).json({
-
-            success: true,
-
-            faculty
-        });
-
-    } catch (error) {
-
-        res.status(500).json({
-
-            success: false,
-
-            message: error.message
-        });
-    }
-});
-
-
-// GET FACULTY
-
-router.get('/all', async (req, res) => {
-
-    try {
-
-        const faculty =
-            await Faculty.find();
-
-        res.status(200).json({
-
-            success: true,
-
-            faculty
-        });
-
-    } catch (error) {
-
-        res.status(500).json({
-
-            success: false,
-
-            message: error.message
-        });
-    }
-});
-
-// UPDATE FACULTY
-router.put('/update/:id', async (req, res) => {
-
-    try {
-
-        const faculty =
-            await Faculty.findByIdAndUpdate(
-
-                req.params.id,
-                req.body,
-                { new: true }
-            );
-
-        res.json({
-            success: true,
-            faculty
-        });
-
-    } catch (error) {
-
-        res.status(500).json({
-            success: false,
-            message: error.message
-        });
-    }
-});
-
-// DELETE FACULTY
-
-router.delete('/delete/:id', async (req, res) => {
-
-    try {
-
-        await Faculty.findByIdAndDelete(
-            req.params.id
-        );
-
-        res.status(200).json({
-
-            success: true,
-
-            message: 'Faculty Deleted'
-        });
-
-    } catch (error) {
-
-        res.status(500).json({
-
-            success: false,
-
-            message: error.message
-        });
-    }
-});
+// Dynamic :id routes MUST be last
+router.get('/:id', getFacultyById);
+router.put('/:id', authorize('admin', 'Admin'), updateFaculty);
+router.delete('/:id', authorize('admin', 'Admin'), deleteFaculty);
 
 module.exports = router;

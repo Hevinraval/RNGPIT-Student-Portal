@@ -1,30 +1,29 @@
 import axios from 'axios';
 
 const API = axios.create({
-    baseURL: import.meta.env.VITE_API_URL,
-    timeout: 15000
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:3000',
+  withCredentials: true,
 });
 
-API.interceptors.request.use((config) => {
-    const token = localStorage.getItem('token');
+// Automatically attach JWT token to every outgoing request
+API.interceptors.request.use(
+  (config) => {
+    const storedUser = localStorage.getItem('user');
+    const parsedUser = storedUser ? JSON.parse(storedUser) : null;
+
+    const token =
+      localStorage.getItem('token') ||
+      localStorage.getItem('studentToken') ||
+      localStorage.getItem('adminToken') ||
+      parsedUser?.token;
 
     if (token) {
-        config.headers = config.headers || {};
-        config.headers.Authorization = `Bearer ${token}`;
+      config.headers.Authorization = `Bearer ${token}`;
     }
 
     return config;
-});
-
-API.interceptors.response.use(
-    (response) => response,
-    (error) => {
-        if (error.response?.status === 401) {
-            localStorage.removeItem('token');
-            localStorage.removeItem('user');
-        }
-        return Promise.reject(error);
-    }
+  },
+  (error) => Promise.reject(error)
 );
 
 export default API;
